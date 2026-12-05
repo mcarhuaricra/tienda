@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Digital | Mi Tienda</title>
+  <meta name="description" content="Catálogo digital de productos. Consulta disponibilidad por WhatsApp." />
+
+  <style>
+    /* =========================================================
+       1. VARIABLES DE DISEÑO
+       Cambia aquí los colores, fuentes y radios para adaptar
+       el catálogo a tu marca.
+       ========================================================= */
+    :root {
+      --color-primario: #1f6feb;
+      --color-primario-oscuro: #1554b8;
+      --color-whatsapp: #25d366;
+      --color-whatsapp-oscuro: #1da851;
+      --color-fondo: #f5f7fa;
+      --color-superficie: #ffffff;
+      --color-texto: #1c2430;
+      --color-texto-suave: #5b6675;
+      --color-borde: #e3e8ef;
+      --sombra-sm: 0 1px 3px rgba(16, 24, 40, 0.08);
+      --sombra-md: 0 8px 24px rgba(16, 24, 40, 0.12);
+      --sombra-lg: 0 24px 60px rgba(16, 24, 40, 0.25);
+      --radio: 14px;
+      --fuente: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --ancho-max: 1200px;
+    }
+
+    /* =========================================================
+       2. RESET Y BASE
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--fuente);
+      background: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { max-width: 100%; display: block; }
+
+    button { font: inherit; cursor: pointer; }
+
+    .contenedor {
+      width: 100%;
+      max-width: var(--ancho-max);
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* Oculta contenido visualmente pero lo mantiene para lectores de pantalla */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* =========================================================
+       3. HEADER (marca + búsqueda + filtros)
+       Mobile-first: todo apilado; en pantallas grandes se alinea.
+       ========================================================= */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(10px);
+      -webkit-backdrop-filter: saturate(180%) blur(10px);
+      border-bottom: 1px solid var(--color-borde);
+    }
+
+    .header__fila {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0.9rem 0;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--color-texto);
+      text-decoration: none;
+    }
+
+    .marca__logo {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--color-primario), #7c3aed);
+      color: #fff;
+      font-size: 1.1rem;
+    }
+
+    /* Barra de búsqueda */
+    .buscador {
+      position: relative;
+      flex: 1;
+    }
+
+    .buscador svg {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--color-texto-suave);
+      pointer-events: none;
+    }
+
+    .buscador input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.6rem;
+      border: 1px solid var(--color-borde);
+      border-radius: 999px;
+      background: var(--color-superficie);
+      font-size: 1rem;
+      color: var(--color-texto);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .buscador input:focus {
+      outline: none;
+      border-color: var(--color-primario);
+      box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.15);
+    }
+
+    /* Pestañas de categoría (scroll horizontal en móvil) */
+    .filtros {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.9rem;
+      scrollbar-width: none;
+    }
+    .filtros::-webkit-scrollbar { display: none; }
+
+    .filtro {
+      flex-shrink: 0;
+      padding: 0.5rem 1.1rem;
+      border: 1px solid var(--color-borde);
+      border-radius: 999px;
+      background: var(--color-superficie);
+      color: var(--color-texto-suave);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .filtro:hover { border-color: var(--color-primario); color: var(--color-primario); }
+
+    .filtro.activo {
+      background: var(--color-primario);
+      border-color: var(--color-primario);
+      color: #fff;
+    }
+
+    .filtro:focus-visible,
+    .btn:focus-visible,
+    .modal__cerrar:focus-visible {
+      outline: 3px solid rgba(31, 111, 235, 0.45);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       4. SECCIÓN PRINCIPAL Y GRID DE PRODUCTOS
+       ========================================================= */
+    main { padding: 1.5rem 0 3rem; }
+
+    .resultados-info {
+      margin: 0 0 1rem;
+      color: var(--color-texto-suave);
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;               /* móvil: 1 columna */
+      gap: 1.25rem;
+    }
+
+    /* =========================================================
+       5. TARJETA DE PRODUCTO
+       ========================================================= */
+    .tarjeta {
+      display: flex;
+      flex-direction: column;
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio);
+      overflow: hidden;
+      box-shadow: var(--sombra-sm);
+      transition: transform 0.25s, box-shadow 0.25s;
+      animation: aparecer 0.35s ease both;
+    }
+
+    .tarjeta:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--sombra-md);
+    }
+
+    .tarjeta__imagen {
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #eef1f5;
+    }
+
+    .tarjeta__imagen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+
+    .tarjeta:hover .tarjeta__imagen img { transform: scale(1.05); }
+
+    .tarjeta__cuerpo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+      padding: 1rem 1.1rem 1.2rem;
+    }
+
+    .etiqueta {
+      align-self: flex-start;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(31, 111, 235, 0.1);
+      color: var(--color-primario);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tarjeta__nombre {
+      margin: 0.2rem 0 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .tarjeta__desc {
+      margin: 0;
+      color: var(--color-texto-suave);
+      font-size: 0.9rem;
+      flex: 1;
+    }
+
+    .tarjeta__pie {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .precio {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .precio small {
+      color: var(--color-texto-suave);
+      font-size: 0.72rem;
+    }
+
+    .precio strong {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    /* =========================================================
+       6. BOTONES
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.1rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn--primario { background: var(--color-primario); color: #fff; }
+    .btn--primario:hover { background: var(--color-primario-oscuro); }
+
+    .btn--whatsapp {
+      background: var(--color-whatsapp);
+      color: #fff;
+      padding: 0.9rem 1.4rem;
+      font-size: 1rem;
+      width: 100%;
+    }
+    .btn--whatsapp:hover { background: var(--color-whatsapp-oscuro); }
+
+    /* En móvil el botón de WhatsApp queda fijo abajo mientras se lee el detalle */
+    @media (max-width: 899px) {
+      .btn--whatsapp {
+        position: sticky;
+        bottom: 1rem;
+        box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+      }
+    }
+    .btn--whatsapp svg { width: 22px; height: 22px; }
+
+    /* =========================================================
+       7. ESTADO VACÍO (sin resultados)
+       ========================================================= */
+    .vacio {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--color-texto-suave);
+    }
+    .vacio span { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+
+    /* =========================================================
+       8. MODAL DE DETALLE
+       ========================================================= */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;              /* móvil: tipo "hoja" desde abajo */
+      justify-content: center;
+      background: rgba(12, 18, 28, 0.6);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s, visibility 0.25s;
+    }
+
+    .modal.abierto { opacity: 1; visibility: visible; }
+
+    .modal__caja {
+      position: relative;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--color-superficie);
+      border-radius: 20px 20px 0 0;
+      box-shadow: var(--sombra-lg);
+      transform: translateY(40px);
+      transition: transform 0.3s ease;
+    }
+
+    .modal.abierto .modal__caja { transform: translateY(0); }
+
+    .modal__cerrar {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: var(--sombra-sm);
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--color-texto);
+    }
+
+    .modal__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .modal__imagen {
+      aspect-ratio: 4 / 3;
+      background: #eef1f5;
+    }
+
+    .modal__imagen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal__info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      padding: 1.4rem 1.3rem 1.6rem;
+    }
+
+    .modal__titulo {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .modal__precio {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--color-primario);
+    }
+    .modal__precio small {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-texto-suave);
+    }
+
+    .modal__desc {
+      margin: 0;
+      color: var(--color-texto-suave);
+    }
+
+    .modal__subtitulo {
+      margin: 0.3rem 0 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-texto);
+    }
+
+    .specs {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--color-borde);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .specs li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.9rem;
+    }
+
+    .specs li:nth-child(odd) { background: #f8fafc; }
+    .specs li span:first-child { color: var(--color-texto-suave); }
+    .specs li span:last-child { font-weight: 600; text-align: right; }
+
+    /* Evita que la página de fondo haga scroll con el modal abierto */
+    body.sin-scroll { overflow: hidden; }
+
+    /* =========================================================
+       9. FOOTER
+       ========================================================= */
+    .footer {
+      padding: 1.5rem 0;
+      border-top: 1px solid var(--color-borde);
+      text-align: center;
+      color: var(--color-texto-suave);
+      font-size: 0.85rem;
+    }
+
+    /* =========================================================
+       10. ANIMACIONES
+       ========================================================= */
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* =========================================================
+       11. RESPONSIVE (mobile-first → tablet → escritorio)
+       ========================================================= */
+    @media (min-width: 560px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 768px) {
+      .header__fila {
+        flex-direction: row;
+        align-items: center;
+        gap: 2rem;
+      }
+      .buscador { max-width: 480px; margin-left: auto; }
+
+      /* En pantallas medianas el modal se centra */
+      .modal { align-items: center; padding: 1.5rem; }
+      .modal__caja { max-width: 960px; border-radius: 20px; transform: scale(0.96); }
+      .modal.abierto .modal__caja { transform: scale(1); }
+    }
+
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+
+      .modal__grid { grid-template-columns: 1fr 1fr; }
+      .modal__imagen { aspect-ratio: auto; min-height: 100%; }
+      .modal__info { padding: 2rem; }
+    }
+
+    @media (min-width: 1100px) {
+      .grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="header">
+    <div class="contenedor">
+      <div class="header__fila">
+        <a href="#" class="marca" id="marca">
+          <span class="marca__logo" aria-hidden="true">✦</span>
+          <span id="nombre-marca">Mi Tienda</span>
+        </a>
+
+        <div class="buscador" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <label for="busqueda" class="sr-only">Buscar productos</label>
+          <input type="search" id="busqueda" placeholder="Buscar productos..." autocomplete="off" />
+        </div>
+      </div>
+
+      <!-- Las pestañas se generan automáticamente según las categorías del array -->
+      <nav class="filtros" id="filtros" aria-label="Filtrar por categoría"></nav>
+    </div>
+  </header>
+
+  <!-- ===================== CATÁLOGO ===================== -->
+  <main class="contenedor">
+    <p class="resultados-info" id="resultados-info" aria-live="polite"></p>
+    <section class="grid" id="grid-productos" aria-label="Productos"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="contenedor">
+      <p>Precios referenciales sujetos a cambio. Consulta disponibilidad por WhatsApp.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== MODAL DE DETALLE ===================== -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__caja" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <button class="modal__cerrar" id="modal-cerrar" aria-label="Cerrar">&times;</button>
+      <div class="modal__grid">
+        <div class="modal__imagen">
+          <img id="modal-imagen" src="" alt="" />
+        </div>
+        <div class="modal__info">
+          <span class="etiqueta" id="modal-categoria"></span>
+          <h2 class="modal__titulo" id="modal-titulo"></h2>
+          <div class="modal__precio" id="modal-precio"></div>
+          <p class="modal__desc" id="modal-descripcion"></p>
+          <h3 class="modal__subtitulo">Especificaciones</h3>
+          <ul class="specs" id="modal-specs"></ul>
+          <a class="btn btn--whatsapp" id="modal-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.47 9.47 0 0 1-4.83-1.32l-.35-.21-3.59.94.96-3.5-.23-.36a9.45 9.45 0 0 1-1.45-5.04c0-5.23 4.26-9.49 9.5-9.49 2.54 0 4.92.99 6.71 2.79a9.43 9.43 0 0 1 2.78 6.71c0 5.24-4.26 9.48-9.49 9.48zm8.08-17.56A11.35 11.35 0 0 0 12.04.6C5.74.6.62 5.72.62 12.01c0 2.01.53 3.98 1.53 5.71L.53 23.6l6.02-1.58a11.4 11.4 0 0 0 5.48 1.4h.01c6.29 0 11.41-5.12 11.41-11.41 0-3.05-1.19-5.91-3.33-8.07z"/>
+            </svg>
+            Consultar por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =================================================================
+       ⚙️ CONFIGURACIÓN GENERAL
+       Edita estos valores para personalizar tu catálogo.
+       ================================================================= */
+    const CONFIG = {
+      nombreMarca: "Mi Tienda",
+
+      // Número de WhatsApp en formato internacional, SIN "+", espacios ni guiones.
+      // Ejemplo Perú: 51 + número de 9 dígitos → "51987654321"
+      whatsapp: "51987654321",
+
+      // Mensaje prellenado. {producto} y {precio} se reemplazan automáticamente.
+      mensajeWhatsapp: "Hola, me interesa el producto *{producto}* ({precio}). ¿Está disponible?",
+
+      // Moneda: "PEN" para Soles (S/) o "USD" para dólares ($)
+      moneda: "PEN",
+      locale: "es-PE",
+
+      // Texto de la pestaña que muestra todas las categorías
+      textoTodos: "Todos",
+    };
+
+    /* =================================================================
+       🛍️ PRODUCTOS
+       Este es el único bloque que necesitas editar para actualizar
+       tu catálogo. Para agregar un producto, copia un objeto { ... },
+       pégalo al final y cambia sus valores (usa un id único).
+
+       Campos:
+         id            → número único
+         nombre        → nombre visible del producto
+         categoria     → las pestañas se crean automáticamente con
+                         las categorías que escribas aquí
+         precio        → número sin símbolo (ej: 349.90)
+         descripcion   → texto corto para la tarjeta
+         detalle       → texto largo para el modal
+         specs         → pares "Característica": "Valor"
+         imagen        → URL de la imagen (idealmente 800px de ancho)
+       ================================================================= */
+    const PRODUCTOS = [
+      {
+        id: 1,
+        nombre: "Audífonos Inalámbricos Pro",
+        categoria: "Electrónica",
+        precio: 349.9,
+        descripcion: "Sonido envolvente con cancelación de ruido activa.",
+        detalle: "Disfruta de tu música sin distracciones gracias a la cancelación activa de ruido. Almohadillas acolchadas de espuma viscoelástica para largas sesiones y micrófono integrado para llamadas nítidas.",
+        specs: {
+          "Conectividad": "Bluetooth 5.3",
+          "Autonomía": "Hasta 30 horas",
+          "Carga": "USB-C, carga rápida",
+          "Peso": "250 g",
+          "Garantía": "12 meses",
+        },
+        imagen: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80",
+      },
+      {
+        id: 2,
+        nombre: "Reloj Inteligente Minimal",
+        categoria: "Accesorios",
+        precio: 289.0,
+        descripcion: "Diseño limpio con notificaciones y monitor de actividad.",
+        detalle: "Un reloj inteligente de estilo minimalista que combina con cualquier ocasión. Recibe notificaciones, mide pasos, ritmo cardiaco y sueño, y su correa de silicona es cómoda para todo el día.",
+        specs: {
+          "Pantalla": "1.3\" AMOLED",
+          "Diámetro": "42 mm",
+          "Correa": "Silicona hipoalergénica",
+          "Resistencia al agua": "5 ATM",
+          "Batería": "Hasta 7 días",
+        },
+        imagen: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80",
+      },
+      {
+        id: 3,
+        nombre: "Laptop Ultradelgada 14\"",
+        categoria: "Electrónica",
+        precio: 3499.0,
+        descripcion: "Potencia y portabilidad para trabajo y estudio.",
+        detalle: "Equipo ligero con pantalla de alta resolución, ideal para productividad, clases virtuales y edición ligera. Su batería de larga duración te acompaña toda la jornada.",
+        specs: {
+          "Procesador": "8 núcleos, 4.4 GHz",
+          "Memoria RAM": "16 GB",
+          "Almacenamiento": "512 GB SSD",
+          "Pantalla": "14\" Full HD IPS",
+          "Peso": "1.2 kg",
+        },
+        imagen: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80",
+      },
+      {
+        id: 4,
+        nombre: "Lámpara de Pie Industrial",
+        categoria: "Hogar",
+        precio: 159.9,
+        descripcion: "Pantalla orientable de metal en acabado mate.",
+        detalle: "Ilumina tu sala, dormitorio o rincón de lectura con estilo industrial. Su pantalla de metal se orienta hacia donde la necesites y su acabado gris mate combina con cualquier ambiente.",
+        specs: {
+          "Material": "Acero pintado",
+          "Altura": "150 cm",
+          "Casquillo": "E27",
+          "Foco recomendado": "LED 9W cálido",
+          "Interruptor": "En el cable",
+        },
+        imagen: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80",
+      },
+      {
+        id: 5,
+        nombre: "Lentes de Sol Polarizados",
+        categoria: "Accesorios",
+        precio: 129.0,
+        descripcion: "Protección UV400 con estilo urbano.",
+        detalle: "Lentes polarizados que reducen el reflejo y protegen tus ojos de los rayos UV. Montura liviana y resistente, perfecta para el día a día o viajes.",
+        specs: {
+          "Protección": "UV400",
+          "Lunas": "Polarizadas",
+          "Montura": "Acetato",
+          "Incluye": "Estuche y paño",
+        },
+        imagen: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800&q=80",
+      },
+      {
+        id: 6,
+        nombre: "Cámara Instantánea Retro",
+        categoria: "Electrónica",
+        precio: 459.0,
+        descripcion: "Imprime tus recuerdos al instante.",
+        detalle: "Captura y revela fotografías en segundos. Su diseño retro y su facilidad de uso la hacen ideal para fiestas, viajes y regalos especiales.",
+        specs: {
+          "Formato de foto": "Instantánea mini",
+          "Flash": "Automático",
+          "Enfoque": "0.6 m – ∞",
+          "Alimentación": "2 pilas AA",
+        },
+        imagen: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800&q=80",
+      },
+      {
+        id: 7,
+        nombre: "Butaca Capitoné",
+        categoria: "Hogar",
+        precio: 399.0,
+        descripcion: "Tapizado capitoné y patas torneadas de madera.",
+        detalle: "Butaca acolchada con respaldo capitoné y patas de madera torneada. Aporta elegancia y comodidad a dormitorios, salas y recibidores.",
+        specs: {
+          "Tapiz": "Terciopelo color crema",
+          "Patas": "Madera lacada",
+          "Alto total": "78 cm",
+          "Altura de asiento": "44 cm",
+          "Carga máxima": "120 kg",
+        },
+        imagen: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=800&q=80",
+      },
+      {
+        id: 8,
+        nombre: "Mochila Urbana Antirrobo",
+        categoria: "Accesorios",
+        precio: 189.9,
+        descripcion: "Espaciosa, resistente al agua y con puerto USB.",
+        detalle: "Diseñada para la ciudad: cierres ocultos, compartimento acolchado para laptop de hasta 15.6\" y puerto USB externo para cargar tu celular en movimiento.",
+        specs: {
+          "Capacidad": "25 litros",
+          "Material": "Poliéster impermeable",
+          "Laptop": "Hasta 15.6\"",
+          "Extras": "Puerto USB, cierres ocultos",
+        },
+        imagen: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80",
+      },
+      {
+        id: 9,
+        nombre: "Teclado Inalámbrico Slim",
+        categoria: "Electrónica",
+        precio: 279.0,
+        descripcion: "Ultradelgado, silencioso y recargable.",
+        detalle: "Teclado compacto de perfil bajo con teclas silenciosas y estructura de aluminio. Se conecta por Bluetooth y su batería recargable dura semanas con una sola carga.",
+        specs: {
+          "Formato": "Compacto",
+          "Teclas": "Perfil bajo, tipo tijera",
+          "Conexión": "Bluetooth",
+          "Batería": "Recargable, hasta 1 mes",
+        },
+        imagen: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&q=80",
+      },
+      {
+        id: 10,
+        nombre: "Suculenta en Maceta",
+        categoria: "Hogar",
+        precio: 39.9,
+        descripcion: "Dale vida a tus espacios con un toque natural.",
+        detalle: "Suculenta de interior de muy fácil cuidado en maceta de cerámica color menta. Ideal para escritorios, repisas y mesas de noche.",
+        specs: {
+          "Maceta": "Cerámica esmaltada",
+          "Altura aprox.": "15 cm",
+          "Luz": "Indirecta brillante",
+          "Riego": "Cada 2 semanas",
+        },
+        imagen: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=800&q=80",
+      },
+    ];
+
+    /* =================================================================
+       A partir de aquí está la lógica de la aplicación.
+       Normalmente NO necesitas modificar nada debajo de esta línea.
+       ================================================================= */
+
+    // Estado actual de los filtros
+    const estado = {
+      categoria: CONFIG.textoTodos,
+      busqueda: "",
+    };
+
+    // Referencias a elementos del DOM
+    const $grid = document.getElementById("grid-productos");
+    const $filtros = document.getElementById("filtros");
+    const $busqueda = document.getElementById("busqueda");
+    const $info = document.getElementById("resultados-info");
+    const $modal = document.getElementById("modal");
+    const $modalCerrar = document.getElementById("modal-cerrar");
+
+    let ultimoFoco = null; // para devolver el foco al cerrar el modal
+
+    /* ---------- Utilidades ---------- */
+
+    // Formatea el precio según la moneda configurada (S/ 349.90 o $349.90)
+    const formatoPrecio = new Intl.NumberFormat(CONFIG.locale, {
+      style: "currency",
+      currency: CONFIG.moneda,
+      minimumFractionDigits: 2,
+    });
+    const formatearPrecio = (valor) => formatoPrecio.format(valor);
+
+    // Normaliza texto: minúsculas y sin tildes (así "electronica" encuentra "Electrónica")
+    const normalizar = (texto) =>
+      String(texto).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+    // Escapa caracteres HTML para insertar texto de forma segura
+    const escaparHTML = (texto) =>
+      String(texto).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+
+    // Imagen de respaldo (SVG generado al vuelo) si la URL original falla
+    const imagenRespaldo = (nombre) =>
+      "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">` +
+        `<rect width="800" height="600" fill="#eef1f5"/>` +
+        `<text x="400" y="300" font-family="system-ui,sans-serif" font-size="34" fill="#5b6675" ` +
+        `text-anchor="middle" dominant-baseline="middle">${escaparHTML(nombre)}</text></svg>`
+      );
+
+    // Construye el enlace de WhatsApp con el mensaje prellenado
+    const enlaceWhatsapp = (producto) => {
+      const mensaje = CONFIG.mensajeWhatsapp
+        .replace("{producto}", producto.nombre)
+        .replace("{precio}", formatearPrecio(producto.precio).replace(/ /g, " "));
+      return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensaje)}`;
+    };
+
+    /* ---------- Pestañas de categoría ---------- */
+
+    function renderizarFiltros() {
+      // Obtiene las categorías únicas en el orden en que aparecen en el array
+      const categorias = [CONFIG.textoTodos, ...new Set(PRODUCTOS.map((p) => p.categoria))];
+
+      $filtros.innerHTML = categorias
+        .map(
+          (cat) => `
+          <button class="filtro ${cat === estado.categoria ? "activo" : ""}"
+                  data-categoria="${escaparHTML(cat)}"
+                  aria-pressed="${cat === estado.categoria}">
+            ${escaparHTML(cat)}
+          </button>`
+        )
+        .join("");
+    }
+
+    /* ---------- Filtrado ---------- */
+
+    function obtenerProductosFiltrados() {
+      const termino = normalizar(estado.busqueda.trim());
+
+      return PRODUCTOS.filter((p) => {
+        const coincideCategoria =
+          estado.categoria === CONFIG.textoTodos || p.categoria === estado.categoria;
+
+        const coincideBusqueda =
+          !termino ||
+          normalizar(p.nombre).includes(termino) ||
+          normalizar(p.descripcion).includes(termino) ||
+          normalizar(p.detalle).includes(termino);
+
+        return coincideCategoria && coincideBusqueda;
+      });
+    }
+
+    /* ---------- Tarjetas de producto ---------- */
+
+    function crearTarjeta(p, indice) {
+      return `
+        <article class="tarjeta" style="animation-delay:${Math.min(indice * 40, 400)}ms">
+          <div class="tarjeta__imagen">
+            <img src="${escaparHTML(p.imagen)}" alt="${escaparHTML(p.nombre)}" loading="lazy"
+                 data-respaldo="${escaparHTML(imagenRespaldo(p.nombre))}">
+          </div>
+          <div class="tarjeta__cuerpo">
+            <span class="etiqueta">${escaparHTML(p.categoria)}</span>
+            <h2 class="tarjeta__nombre">${escaparHTML(p.nombre)}</h2>
+            <p class="tarjeta__desc">${escaparHTML(p.descripcion)}</p>
+            <div class="tarjeta__pie">
+              <div class="precio">
+                <small>Precio referencial</small>
+                <strong>${formatearPrecio(p.precio)}</strong>
+              </div>
+              <button class="btn btn--primario" data-id="${p.id}">Ver detalles</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderizarProductos() {
+      const lista = obtenerProductosFiltrados();
+
+      if (lista.length === 0) {
+        $grid.innerHTML = `
+          <div class="vacio">
+            <span aria-hidden="true">🔍</span>
+            <p>No encontramos productos que coincidan con tu búsqueda.</p>
+          </div>`;
+      } else {
+        $grid.innerHTML = lista.map(crearTarjeta).join("");
+      }
+
+      $info.textContent =
+        lista.length === 1 ? "1 producto encontrado" : `${lista.length} productos encontrados`;
+    }
+
+    /* ---------- Modal de detalle ---------- */
+
+    function abrirModal(id) {
+      const p = PRODUCTOS.find((prod) => prod.id === id);
+      if (!p) return;
+
+      const $img = document.getElementById("modal-imagen");
+      $img.onerror = () => { $img.onerror = null; $img.src = imagenRespaldo(p.nombre); };
+      $img.src = p.imagen;
+      $img.alt = p.nombre;
+
+      document.getElementById("modal-categoria").textContent = p.categoria;
+      document.getElementById("modal-titulo").textContent = p.nombre;
+      document.getElementById("modal-precio").innerHTML =
+        `<small>Precio referencial</small>${formatearPrecio(p.precio)}`;
+      document.getElementById("modal-descripcion").textContent = p.detalle;
+
+      document.getElementById("modal-specs").innerHTML = Object.entries(p.specs || {})
+        .map(([clave, valor]) =>
+          `<li><span>${escaparHTML(clave)}</span><span>${escaparHTML(valor)}</span></li>`)
+        .join("");
+
+      document.getElementById("modal-whatsapp").href = enlaceWhatsapp(p);
+
+      ultimoFoco = document.activeElement;
+      $modal.classList.add("abierto");
+      $modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("sin-scroll");
+      $modal.querySelector(".modal__caja").scrollTop = 0;
+      $modalCerrar.focus();
+    }
+
+    function cerrarModal() {
+      $modal.classList.remove("abierto");
+      $modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("sin-scroll");
+      if (ultimoFoco) ultimoFoco.focus();
+    }
+
+    /* ---------- Eventos ---------- */
+
+    // Clic en una pestaña de categoría
+    $filtros.addEventListener("click", (e) => {
+      const boton = e.target.closest(".filtro");
+      if (!boton) return;
+      estado.categoria = boton.dataset.categoria;
+      renderizarFiltros();
+      renderizarProductos();
+    });
+
+    // Búsqueda en tiempo real
+    $busqueda.addEventListener("input", (e) => {
+      estado.busqueda = e.target.value;
+      renderizarProductos();
+    });
+
+    // Botón "Ver detalles" (delegación de eventos sobre el grid)
+    $grid.addEventListener("click", (e) => {
+      const boton = e.target.closest("[data-id]");
+      if (boton) abrirModal(Number(boton.dataset.id));
+    });
+
+    // Imagen de respaldo si alguna foto de las tarjetas no carga
+    $grid.addEventListener("error", (e) => {
+      const img = e.target;
+      if (img.tagName === "IMG" && img.dataset.respaldo && img.src !== img.dataset.respaldo) {
+        img.src = img.dataset.respaldo;
+      }
+    }, true);
+
+    // Cerrar modal: botón ×, clic en el fondo oscuro o tecla Escape
+    $modalCerrar.addEventListener("click", cerrarModal);
+    $modal.addEventListener("click", (e) => { if (e.target === $modal) cerrarModal(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $modal.classList.contains("abierto")) cerrarModal();
+    });
+
+    // El logo/marca reinicia los filtros
+    document.getElementById("marca").addEventListener("click", (e) => {
+      e.preventDefault();
+      estado.categoria = CONFIG.textoTodos;
+      estado.busqueda = "";
+      $busqueda.value = "";
+      renderizarFiltros();
+      renderizarProductos();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    /* ---------- Inicio ---------- */
+    document.getElementById("nombre-marca").textContent = CONFIG.nombreMarca;
+    document.title = `Catálogo Digital | ${CONFIG.nombreMarca}`;
+    renderizarFiltros();
+    renderizarProductos();
+  </script>
+</body>
+</html>

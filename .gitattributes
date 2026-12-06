@@ -1,0 +1,8 @@
+# Saltos de línea fijos: la CSP de publicado/index.html usa el hash exacto del
+# script, y una conversión a CRLF al clonar o cambiar de rama lo invalidaría.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jpg binary
+*.JPG binary
+*.png binary
+*.webp binary

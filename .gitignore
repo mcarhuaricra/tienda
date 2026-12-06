@@ -1,0 +1,6 @@
+__pycache__/
+*.html.tmp
+# Copias automáticas y métricas locales (no se publican)
+respaldos/
+datos/
+*.tmp

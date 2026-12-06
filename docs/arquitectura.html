@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arquitectura técnica | Mi Tienda</title>
+  <style>
+    :root {
+      --primario: #1f6feb;
+      --primario-suave: #eef4ff;
+      --verde: #12b76a;
+      --verde-suave: #ecfdf3;
+      --naranja: #f59e0b;
+      --naranja-suave: #fff7e6;
+      --rojo: #b42318;
+      --fondo: #f5f7fa;
+      --superficie: #ffffff;
+      --texto: #1c2430;
+      --suave: #5b6675;
+      --borde: #e3e8ef;
+      --codigo: #0f172a;
+      --fuente: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--fuente); background: var(--fondo); color: var(--texto); line-height: 1.6; }
+    .contenedor { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+
+    header.portada {
+      background: linear-gradient(135deg, var(--primario), #7c3aed);
+      color: #fff;
+      padding: 3rem 0 2.5rem;
+    }
+    .portada h1 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.02em; }
+    .portada p { margin: 0; max-width: 720px; opacity: 0.92; font-size: 1.05rem; }
+    .portada .meta { margin-top: 1rem; font-size: 0.85rem; opacity: 0.8; }
+
+    nav.indice { background: var(--superficie); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 10; }
+    nav.indice ol { display: flex; gap: 0.25rem; margin: 0; padding: 0.6rem 0; list-style: none; overflow-x: auto; }
+    nav.indice a {
+      display: block; white-space: nowrap; padding: 0.35rem 0.8rem; border-radius: 999px;
+      color: var(--suave); text-decoration: none; font-size: 0.88rem; font-weight: 600;
+    }
+    nav.indice a:hover { background: var(--primario-suave); color: var(--primario); }
+
+    main { padding: 2rem 0 3rem; }
+    section {
+      background: var(--superficie); border: 1px solid var(--borde); border-radius: 16px;
+      padding: 1.75rem; margin-bottom: 1.5rem; scroll-margin-top: 4rem;
+    }
+    h2 { margin: 0 0 0.75rem; font-size: 1.45rem; letter-spacing: -0.01em; }
+    h2 .num {
+      display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-right: 0.5rem;
+      border-radius: 10px; background: var(--primario-suave); color: var(--primario); font-size: 1rem;
+    }
+    h3 { margin: 1.5rem 0 0.5rem; font-size: 1.05rem; }
+    p { margin: 0.5rem 0; }
+    code { font-family: var(--mono); font-size: 0.88em; background: #f1f4f9; padding: 0.1em 0.35em; border-radius: 5px; }
+    pre {
+      margin: 1rem 0; padding: 1rem 1.2rem; overflow-x: auto; border-radius: 12px;
+      background: var(--codigo); color: #e2e8f0; font-family: var(--mono); font-size: 0.85rem; line-height: 1.55;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    pre .com { color: #7dd3fc; }
+    pre .str { color: #86efac; }
+    pre .key { color: #fca5a5; }
+
+    figure { margin: 1.25rem 0; }
+    figure svg { width: 100%; height: auto; display: block; }
+    figcaption { margin-top: 0.5rem; color: var(--suave); font-size: 0.85rem; text-align: center; }
+    .diagrama { padding: 1rem; border: 1px solid var(--borde); border-radius: 14px; background: #fbfcfe; overflow-x: auto; }
+    .diagrama svg { min-width: 680px; }
+    svg text { font-family: var(--fuente); fill: var(--texto); }
+    svg .t-titulo { font-weight: 800; font-size: 15px; }
+    svg .t-sub { font-size: 13px; fill: var(--suave); }
+    svg .t-mono { font-family: var(--mono); font-size: 12.5px; }
+    svg .t-etiqueta { font-size: 12px; fill: var(--suave); font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--borde); }
+    th { background: #f8fafc; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--suave); }
+    .tabla { overflow-x: auto; }
+
+    ul.claves { padding-left: 1.2rem; }
+    ul.claves li { margin: 0.4rem 0; }
+
+    .aviso { border-left: 4px solid var(--naranja); background: var(--naranja-suave); padding: 0.8rem 1rem; border-radius: 8px; margin: 1rem 0; }
+
+    .pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; counter-reset: paso; margin-top: 1rem; }
+    .paso {
+      position: relative; padding: 1rem; padding-top: 2.4rem; border: 1px solid var(--borde); border-radius: 12px; background: #fbfcfe;
+      counter-increment: paso; font-size: 0.92rem;
+    }
+    .paso::before {
+      content: counter(paso); position: absolute; top: 0.8rem; left: 1rem;
+      display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%;
+      background: var(--primario); color: #fff; font-size: 0.75rem; font-weight: 800;
+    }
+    .paso strong { display: block; margin-bottom: 0.2rem; }
+
+    footer { padding: 1.5rem 0 2.5rem; color: var(--suave); font-size: 0.85rem; text-align: center; }
+
+    @media print {
+      nav.indice { display: none; }
+      section { break-inside: avoid; }
+      header.portada { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="contenedor">
+    <h1>Mi Tienda · Arquitectura técnica</h1>
+    <p>Catálogo digital en una sola página (SPA) sin frameworks, con un panel de administración que guarda los cambios directamente en los archivos del proyecto mediante un servidor mínimo en Python.</p>
+    <p class="meta">Documento técnico del proyecto · diciembre 2026</p>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Índice">
+  <div class="contenedor">
+    <ol>
+      <li><a href="#vision">1. Visión general</a></li>
+      <li><a href="#arranque">2. Arranque</a></li>
+      <li><a href="#guardado">3. Guardado</a></li>
+      <li><a href="#bloque">4. Bloque generado</a></li>
+      <li><a href="#modulos">5. Módulos JS</a></li>
+      <li><a href="#seguridad">6. Seguridad</a></li>
+      <li><a href="#ciclo">7. Ciclo de trabajo</a></li>
+      <li><a href="#mejoras">8. Funciones de venta y publicación</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main class="contenedor">
+
+  <!-- ======================= 1. VISIÓN GENERAL ======================= -->
+  <section id="vision">
+    <h2><span class="num">1</span>Visión general</h2>
+    <p>Todo el frontend está en un único <code>index.html</code>, con el CSS y el JavaScript dentro del mismo archivo y sin dependencias externas. Para escribir en disco se apoya en <code>servidor.py</code>, que usa solo la biblioteca estándar de Python 3. La página funciona en dos modos, según si ese servidor está activo o no.</p>
+
+    <figure>
+      <div class="diagrama">
+        <svg viewBox="0 0 960 600" role="img" aria-labelledby="d1-titulo">
+          <title id="d1-titulo">Arquitectura: navegador, servidor.py y archivos del proyecto</title>
+          <defs>
+            <marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#5b6675" />
+            </marker>
+          </defs>
+
+          <!-- Navegador -->
+          <rect x="20" y="20" width="920" height="245" rx="16" fill="#eef4ff" stroke="#1f6feb" stroke-width="1.5" />
+          <text x="40" y="48" class="t-titulo" style="fill:#1f6feb">NAVEGADOR</text>
+
+          <rect x="40" y="62" width="565" height="188" rx="12" fill="#fff" stroke="#c7d7f5" />
+          <text x="56" y="86" class="t-titulo">index.html <tspan class="t-sub">— un solo archivo</tspan></text>
+
+          <rect x="56" y="100" width="165" height="58" rx="10" fill="#f8fafc" stroke="#e3e8ef" />
+          <text x="70" y="124" class="t-mono">&lt;style&gt;</text>
+          <text x="70" y="144" class="t-sub">CSS mobile-first</text>
+
+          <rect x="56" y="170" width="165" height="68" rx="10" fill="#f8fafc" stroke="#e3e8ef" />
+          <text x="70" y="192" class="t-mono">HTML</text>
+          <text x="70" y="210" class="t-sub">#vista-tienda</text>
+          <text x="70" y="228" class="t-sub">#vista-admin · &lt;dialog&gt;×3</text>
+
+          <rect x="235" y="100" width="355" height="138" rx="10" fill="#f8fafc" stroke="#e3e8ef" />
+          <text x="250" y="122" class="t-mono">&lt;script&gt;</text>
+          <text x="250" y="145" class="t-sub"><tspan class="t-mono" style="fill:#1c2430">CONFIG</tspan>  marca, WhatsApp, moneda, clave</text>
+          <text x="250" y="166" class="t-sub"><tspan class="t-mono" style="fill:#1c2430">PRODUCTOS_INICIALES</tspan>  bloque generado</text>
+          <text x="250" y="187" class="t-sub"><tspan class="t-mono" style="fill:#1c2430">Persistencia</tspan>  modo proyecto / local</text>
+          <text x="250" y="208" class="t-sub"><tspan class="t-mono" style="fill:#1c2430">Tienda</tspan>  filtros, búsqueda, modal</text>
+          <text x="250" y="229" class="t-sub"><tspan class="t-mono" style="fill:#1c2430">Panel admin</tspan>  login, formulario, canvas</text>
+
+          <rect x="660" y="105" width="260" height="96" rx="12" fill="#fff7e6" stroke="#f59e0b" stroke-width="1.5" />
+          <text x="678" y="135" class="t-titulo">localStorage</text>
+          <text x="678" y="158" class="t-sub">modo local</text>
+          <text x="678" y="178" class="t-sub">solo este navegador</text>
+          <line x1="605" y1="160" x2="656" y2="155" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f1)" />
+
+          <!-- Conexión navegador ↔ servidor -->
+          <line x1="320" y1="268" x2="320" y2="316" stroke="#5b6675" stroke-width="1.8" marker-start="url(#f1)" marker-end="url(#f1)" />
+          <text x="334" y="297" class="t-etiqueta">fetch JSON · modo proyecto · 127.0.0.1:8000</text>
+
+          <!-- Servidor -->
+          <rect x="20" y="320" width="920" height="125" rx="16" fill="#ecfdf3" stroke="#12b76a" stroke-width="1.5" />
+          <text x="40" y="348" class="t-titulo" style="fill:#067647">servidor.py</text>
+          <text x="140" y="348" class="t-sub">ThreadingHTTPServer · solo 127.0.0.1</text>
+
+          <rect x="40" y="362" width="280" height="66" rx="10" fill="#fff" stroke="#a6e9c5" />
+          <text x="56" y="388" class="t-mono">GET /*</text>
+          <text x="56" y="410" class="t-sub">archivos estáticos (no-store)</text>
+
+          <rect x="340" y="362" width="260" height="66" rx="10" fill="#fff" stroke="#a6e9c5" />
+          <text x="356" y="388" class="t-mono">GET /api/estado</text>
+          <text x="356" y="410" class="t-sub">→ {"modo": "proyecto"}</text>
+
+          <rect x="620" y="362" width="300" height="66" rx="10" fill="#fff" stroke="#a6e9c5" />
+          <text x="636" y="388" class="t-mono">PUT /api/productos</text>
+          <text x="636" y="410" class="t-sub">valida · guarda imágenes · reescribe HTML</text>
+
+          <!-- Conexión servidor → disco -->
+          <line x1="770" y1="430" x2="770" y2="476" stroke="#5b6675" stroke-width="1.8" marker-end="url(#f1)" />
+          <text x="784" y="458" class="t-etiqueta">escribe en disco</text>
+
+          <!-- Disco -->
+          <rect x="20" y="480" width="920" height="100" rx="16" fill="#f5f7fa" stroke="#98a2b3" stroke-width="1.5" />
+          <text x="40" y="508" class="t-titulo" style="fill:#475467">C:\claude\tienda</text>
+
+          <rect x="40" y="522" width="210" height="44" rx="9" fill="#fff" stroke="#d0d5dd" />
+          <text x="54" y="541" class="t-mono">index.html</text>
+          <text x="54" y="558" class="t-sub" style="font-size:11.5px">copia de desarrollo</text>
+
+          <rect x="262" y="522" width="210" height="44" rx="9" fill="#fff" stroke="#d0d5dd" />
+          <text x="276" y="541" class="t-mono">publicado/index.html</text>
+          <text x="276" y="558" class="t-sub" style="font-size:11.5px">tienda publicable</text>
+
+          <rect x="484" y="522" width="210" height="44" rx="9" fill="#fff" stroke="#d0d5dd" />
+          <text x="498" y="541" class="t-mono">publicado/img/*.jpg</text>
+          <text x="498" y="558" class="t-sub" style="font-size:11.5px">imágenes de productos</text>
+
+          <rect x="706" y="522" width="214" height="44" rx="9" fill="#fff" stroke="#d0d5dd" />
+          <text x="720" y="541" class="t-mono">servidor.py · .bat</text>
+          <text x="720" y="558" class="t-sub" style="font-size:11.5px">backend y lanzador</text>
+        </svg>
+      </div>
+      <figcaption>Figura 1. Capas del sistema: frontend en el navegador, servidor local y archivos del proyecto.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ======================= 2. ARRANQUE ======================= -->
+  <section id="arranque">
+    <h2><span class="num">2</span>Arranque de la página: detección del modo</h2>
+    <p><code>iniciar()</code> no muestra los productos hasta saber dónde se van a guardar los cambios. Así evita que aparezcan un instante datos viejos de <code>localStorage</code>.</p>
+
+    <figure>
+      <div class="diagrama">
+        <svg viewBox="0 0 900 300" role="img" aria-labelledby="d2-titulo">
+          <title id="d2-titulo">Flujo de detección del modo al iniciar</title>
+          <defs>
+            <marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#5b6675" />
+            </marker>
+          </defs>
+
+          <rect x="20" y="125" width="120" height="50" rx="10" fill="#eef4ff" stroke="#1f6feb" />
+          <text x="80" y="155" text-anchor="middle" class="t-mono">iniciar()</text>
+
+          <rect x="180" y="125" width="170" height="50" rx="25" fill="#fff" stroke="#98a2b3" />
+          <text x="265" y="148" text-anchor="middle" class="t-sub" style="fill:#1c2430">¿Abierta como</text>
+          <text x="265" y="165" text-anchor="middle" class="t-mono">file://?</text>
+
+          <rect x="400" y="125" width="190" height="50" rx="10" fill="#fff" stroke="#98a2b3" />
+          <text x="495" y="148" text-anchor="middle" class="t-mono">fetch /api/estado</text>
+          <text x="495" y="165" text-anchor="middle" class="t-sub">espera máx. 2 s</text>
+
+          <rect x="625" y="25" width="265" height="115" rx="12" fill="#ecfdf3" stroke="#12b76a" stroke-width="1.5" />
+          <text x="641" y="52" class="t-titulo" style="fill:#067647">MODO PROYECTO</text>
+          <text x="641" y="76" class="t-sub">PRODUCTOS = PRODUCTOS_INICIALES</text>
+          <text x="641" y="97" class="t-sub">localStorage se ignora</text>
+          <text x="641" y="118" class="t-sub">botón «Restaurar» oculto</text>
+
+          <rect x="625" y="165" width="265" height="115" rx="12" fill="#fff7e6" stroke="#f59e0b" stroke-width="1.5" />
+          <text x="641" y="192" class="t-titulo" style="fill:#b54708">MODO LOCAL</text>
+          <text x="641" y="216" class="t-sub">PRODUCTOS = localStorage</text>
+          <text x="641" y="237" class="t-sub">o PRODUCTOS_INICIALES</text>
+          <text x="641" y="258" class="t-sub">botón «Restaurar» visible</text>
+
+          <line x1="140" y1="150" x2="176" y2="150" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f2)" />
+          <line x1="350" y1="150" x2="396" y2="150" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f2)" />
+          <text x="364" y="142" class="t-etiqueta">no</text>
+          <path d="M590 138 L621 90" fill="none" stroke="#12b76a" stroke-width="1.8" marker-end="url(#f2)" />
+          <text x="585" y="104" text-anchor="end" class="t-etiqueta" style="fill:#067647">{modo: proyecto}</text>
+          <path d="M590 162 L621 205" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#f2)" />
+          <text x="585" y="208" text-anchor="end" class="t-etiqueta" style="fill:#b54708">404 / error / tiempo</text>
+          <path d="M265 175 V262 H621" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#f2)" />
+          <text x="276" y="222" class="t-etiqueta" style="fill:#b54708">sí</text>
+        </svg>
+      </div>
+      <figcaption>Figura 2. Después de decidir el modo: <code>cargarProductos()</code> → <code>renderizarFiltros()</code> → <code>renderizarProductos()</code>.</figcaption>
+    </figure>
+
+    <div class="tabla">
+      <table>
+        <thead><tr><th></th><th>Modo proyecto</th><th>Modo local</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cuándo</strong></td><td>Página servida por <code>servidor.py</code></td><td>Archivo abierto directamente o hosting estático</td></tr>
+          <tr><td><strong>Dónde se guarda</strong></td><td>Archivos del proyecto</td><td><code>localStorage</code> del navegador</td></tr>
+          <tr><td><strong>Imágenes subidas</strong></td><td>Archivos <code>.jpg</code> en <code>publicado/img/</code></td><td>Texto Base64 dentro de <code>localStorage</code></td></tr>
+          <tr><td><strong>Quién ve los cambios</strong></td><td>Todos, cuando se publique</td><td>Solo ese navegador</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ======================= 3. GUARDADO ======================= -->
+  <section id="guardado">
+    <h2><span class="num">3</span>Flujo completo al guardar un producto (modo proyecto)</h2>
+
+    <figure>
+      <div class="diagrama">
+        <svg viewBox="0 0 960 730" role="img" aria-labelledby="d3-titulo">
+          <title id="d3-titulo">Diagrama de secuencia del guardado de un producto</title>
+          <defs>
+            <marker id="f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#5b6675" />
+            </marker>
+          </defs>
+
+          <!-- Cabeceras de carril -->
+          <rect x="40" y="15" width="140" height="42" rx="10" fill="#f5f7fa" stroke="#98a2b3" />
+          <text x="110" y="42" text-anchor="middle" class="t-titulo">Usuario</text>
+          <rect x="250" y="15" width="180" height="42" rx="10" fill="#eef4ff" stroke="#1f6feb" />
+          <text x="340" y="42" text-anchor="middle" class="t-titulo" style="fill:#1f6feb">Navegador (JS)</text>
+          <rect x="530" y="15" width="180" height="42" rx="10" fill="#ecfdf3" stroke="#12b76a" />
+          <text x="620" y="42" text-anchor="middle" class="t-titulo" style="fill:#067647">servidor.py</text>
+          <rect x="790" y="15" width="130" height="42" rx="10" fill="#f5f7fa" stroke="#98a2b3" />
+          <text x="855" y="42" text-anchor="middle" class="t-titulo" style="fill:#475467">Disco</text>
+
+          <!-- Líneas de vida -->
+          <g stroke="#d0d5dd" stroke-width="1.5" stroke-dasharray="5 5">
+            <line x1="110" y1="57" x2="110" y2="715" />
+            <line x1="340" y1="57" x2="340" y2="715" />
+            <line x1="620" y1="57" x2="620" y2="715" />
+            <line x1="855" y1="57" x2="855" y2="715" />
+          </g>
+
+          <!-- 1. Elegir foto -->
+          <line x1="110" y1="92" x2="336" y2="92" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f3)" />
+          <text x="125" y="85" class="t-etiqueta">elige foto.png</text>
+
+          <rect x="230" y="105" width="220" height="108" rx="10" fill="#fff" stroke="#1f6feb" />
+          <text x="244" y="127" class="t-mono" style="font-weight:700">redimensionarImagen()</text>
+          <text x="244" y="148" class="t-sub">canvas · lado máx. 800 px</text>
+          <text x="244" y="167" class="t-sub">fondo blanco (transparencias)</text>
+          <text x="244" y="186" class="t-sub">toDataURL("image/jpeg", 0.8)</text>
+          <text x="244" y="205" class="t-sub">→ Data URL Base64</text>
+
+          <!-- 2. Guardar -->
+          <line x1="110" y1="240" x2="336" y2="240" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f3)" />
+          <text x="125" y="233" class="t-etiqueta">pulsa «Guardar»</text>
+
+          <rect x="230" y="252" width="220" height="54" rx="10" fill="#fff" stroke="#1f6feb" />
+          <text x="244" y="274" class="t-mono">normalizarProducto()</text>
+          <text x="244" y="295" class="t-mono">await persistir(lista)</text>
+
+          <!-- 3. PUT -->
+          <line x1="340" y1="330" x2="616" y2="330" stroke="#1f6feb" stroke-width="2" marker-end="url(#f3)" />
+          <text x="356" y="322" class="t-etiqueta" style="fill:#1f6feb">PUT /api/productos (lista completa en JSON)</text>
+
+          <!-- Pasos del servidor -->
+          <rect x="510" y="345" width="220" height="40" rx="9" fill="#fff" stroke="#12b76a" />
+          <text x="524" y="370" class="t-sub" style="fill:#1c2430">1. ¿Origin = Host? (anti-CSRF)</text>
+
+          <rect x="510" y="395" width="220" height="40" rx="9" fill="#fff" stroke="#12b76a" />
+          <text x="524" y="420" class="t-sub" style="fill:#1c2430">2. normalizar + asegurar ids</text>
+
+          <rect x="510" y="445" width="220" height="40" rx="9" fill="#fff" stroke="#12b76a" />
+          <text x="524" y="470" class="t-sub" style="fill:#1c2430">3. Base64 → bytes · sha1[:8]</text>
+          <line x1="730" y1="465" x2="851" y2="465" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f3)" />
+          <text x="740" y="457" class="t-mono" style="font-size:11px">producto-12-a1b2….jpg</text>
+
+          <rect x="510" y="495" width="220" height="56" rx="9" fill="#fff" stroke="#12b76a" />
+          <text x="524" y="518" class="t-sub" style="fill:#1c2430">4. reescribe @catalogo en</text>
+          <text x="524" y="538" class="t-sub" style="fill:#1c2430">ambos HTML (.tmp → replace)</text>
+          <line x1="730" y1="523" x2="851" y2="523" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f3)" />
+          <text x="740" y="515" class="t-mono" style="font-size:11px">index.html ×2</text>
+
+          <rect x="510" y="561" width="220" height="40" rx="9" fill="#fff" stroke="#12b76a" />
+          <text x="524" y="586" class="t-sub" style="fill:#1c2430">5. borra imágenes huérfanas</text>
+          <line x1="730" y1="581" x2="851" y2="581" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#f3)" />
+          <text x="740" y="573" class="t-mono" style="font-size:11px;fill:#b42318">solo generadas</text>
+
+          <!-- Respuesta -->
+          <line x1="620" y1="628" x2="344" y2="628" stroke="#12b76a" stroke-width="2" marker-end="url(#f3)" />
+          <text x="370" y="620" class="t-etiqueta" style="fill:#067647">200 {"productos": [... rutas definitivas ...]}</text>
+
+          <rect x="230" y="640" width="220" height="38" rx="10" fill="#fff" stroke="#1f6feb" />
+          <text x="244" y="664" class="t-mono">conPrefijo() · refrescarVistas()</text>
+
+          <line x1="340" y1="700" x2="114" y2="700" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f3)" />
+          <text x="130" y="693" class="t-etiqueta">aviso «Producto creado.»</text>
+        </svg>
+      </div>
+      <figcaption>Figura 3. Secuencia de un guardado: del archivo elegido por el usuario hasta los archivos escritos en disco.</figcaption>
+    </figure>
+
+    <h3>Decisiones de diseño</h3>
+    <ul class="claves">
+      <li><strong>Se envía la lista completa, no solo el producto cambiado.</strong> Crear, editar, eliminar e importar usan el mismo endpoint, y no hace falta base de datos: la fuente de verdad es el propio HTML.</li>
+      <li><strong>Hash en el nombre</strong> (<code>producto-12-a1b2c3d4.jpg</code>): si cambias la foto, cambia el nombre, así que el navegador no muestra una versión vieja en caché. Una imagen idéntica no se guarda dos veces.</li>
+      <li><strong>Escritura atómica:</strong> primero se escribe <code>index.html.tmp</code> y luego se reemplaza el original. Si algo falla a mitad, el HTML no queda corrupto.</li>
+      <li><strong>Candado (<code>threading.Lock</code>):</strong> dos guardados simultáneos no se mezclan.</li>
+    </ul>
+  </section>
+
+  <!-- ======================= 4. BLOQUE GENERADO ======================= -->
+  <section id="bloque">
+    <h2><span class="num">4</span>El bloque generado dentro de cada HTML</h2>
+    <p>El servidor solo reescribe el texto entre dos pares de marcadores: el bloque del catálogo, dentro del <code>&lt;script&gt;</code>, y el de metadatos, dentro del <code>&lt;head&gt;</code>. El CSS, la lógica y el diseño del resto del archivo nunca se tocan.</p>
+
+<pre><code><span class="com">// @catalogo-inicio (bloque generado por servidor.py: ...)</span>
+const PREFIJO_IMAGENES = <span class="str">""</span>;            <span class="com">// "publicado/" en el index.html raíz</span>
+const SITIO = { <span class="key">"nombreMarca"</span>: <span class="str">"Mi Tienda"</span>, <span class="key">"whatsapp"</span>: <span class="str">"51987654321"</span>, <span class="key">"urlPublica"</span>: <span class="str">""</span>, <span class="key">"ruc"</span>: <span class="str">""</span>, … };
+const PRODUCTOS_INICIALES = [           <span class="com">// JSON válido</span>
+  { <span class="key">"id"</span>: 11, <span class="key">"nombre"</span>: <span class="str">"mouse"</span>, <span class="key">"categoria"</span>: <span class="str">"Accesorios"</span>, <span class="key">"precio"</span>: 60.0,
+    <span class="key">"precioAnterior"</span>: null, <span class="key">"estado"</span>: <span class="str">"disponible"</span>, <span class="key">"nuevo"</span>: false,
+    <span class="key">"descripcion"</span>: <span class="str">"mouse inalambrico"</span>, <span class="key">"detalle"</span>: <span class="str">""</span>, <span class="key">"specs"</span>: {},
+    <span class="key">"imagenes"</span>: [<span class="str">"img/producto-11.jpg"</span>] }  <span class="com">// hasta 4 ángulos</span>
+];
+<span class="com">// @catalogo-fin</span>
+
+<span class="com">&lt;!-- @meta-inicio (generado por servidor.py) --&gt;</span>
+&lt;title&gt;…&lt;/title&gt;  &lt;meta name="description"&gt;  &lt;meta property="og:…"&gt;  &lt;link rel="canonical"&gt;
+&lt;script type="application/ld+json"&gt; Store + ItemList de Product &lt;/script&gt;
+<span class="com">&lt;!-- @meta-fin --&gt;</span></code></pre>
+
+    <h3>Dos copias, una sola lista</h3>
+    <figure>
+      <div class="diagrama">
+        <svg viewBox="0 0 900 230" role="img" aria-labelledby="d4-titulo">
+          <title id="d4-titulo">Cómo se aplica el prefijo de imágenes a cada copia del HTML</title>
+          <defs>
+            <marker id="f4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#5b6675" />
+            </marker>
+          </defs>
+
+          <rect x="290" y="15" width="320" height="56" rx="12" fill="#eef4ff" stroke="#1f6feb" stroke-width="1.5" />
+          <text x="450" y="38" text-anchor="middle" class="t-titulo">Lista canónica</text>
+          <text x="450" y="59" text-anchor="middle" class="t-mono">imagenes: ["img/producto-11.jpg", …]</text>
+
+          <path d="M400 71 L235 146" fill="none" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f4)" />
+          <path d="M500 71 L665 146" fill="none" stroke="#5b6675" stroke-width="1.5" marker-end="url(#f4)" />
+          <text x="450" y="118" text-anchor="middle" class="t-etiqueta">ruta_canonica() quita · conPrefijo() añade</text>
+
+          <rect x="50" y="150" width="360" height="66" rx="12" fill="#fff" stroke="#98a2b3" />
+          <text x="66" y="174" class="t-mono" style="font-weight:700">publicado/index.html</text>
+          <text x="66" y="198" class="t-mono">PREFIJO = ""  →  img/producto-11.jpg</text>
+
+          <rect x="490" y="150" width="360" height="66" rx="12" fill="#fff" stroke="#98a2b3" />
+          <text x="506" y="174" class="t-mono" style="font-weight:700">index.html (raíz)</text>
+          <text x="506" y="198" class="t-mono">PREFIJO = "publicado/"  →  publicado/img/…</text>
+        </svg>
+      </div>
+      <figcaption>Figura 4. El servidor quita el prefijo de las rutas que recibe y la página lo vuelve a añadir. Por eso se puede administrar desde cualquiera de las dos páginas.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ======================= 5. MÓDULOS ======================= -->
+  <section id="modulos">
+    <h2><span class="num">5</span>Módulos del JavaScript</h2>
+
+<pre><code>&lt;script&gt;
+ ├─ CONFIG                       <span class="com">configuración editable</span>
+ ├─ SITIO / PRODUCTOS_INICIALES  <span class="com">bloque generado</span>
+ ├─ Persistencia
+ │   ├─ normalizarProducto()     <span class="com">valida y limpia todo dato externo</span>
+ │   ├─ asegurarIds()            <span class="com">ids enteros, positivos y únicos</span>
+ │   ├─ detectarModoProyecto()
+ │   ├─ cargarProductos() / cargarSitio() / validarSitio()
+ │   └─ persistir() ──┬─ guardarEnProyecto()   <span class="com">→ fetch PUT</span>
+ │                    └─ guardarEnNavegador()  <span class="com">→ localStorage</span>
+ ├─ Tienda
+ │   ├─ estado {categoria, busqueda, orden}
+ │   ├─ renderizarFiltros() / renderizarProductos()   <span class="com">plantillas + escaparHTML + insignias</span>
+ │   ├─ atributosMiniatura()                          <span class="com">-min.webp → JPEG → SVG</span>
+ │   ├─ abrirModal() / cerrarModal()                  <span class="com">#producto-id, popstate, fondo inert</span>
+ │   ├─ enlaceWhatsapp() / enlaceProducto()           <span class="com">wa.me + mensaje + enlace</span>
+ │   ├─ Lista de consulta                             <span class="com">localStorage → un solo WhatsApp</span>
+ │   ├─ compartirProducto()                           <span class="com">navigator.share / portapapeles</span>
+ │   ├─ registrarEvento()                             <span class="com">/api/evento + GA4 opcional</span>
+ │   └─ Privacidad / Libro de Reclamaciones           <span class="com">constancia + mailto</span>
+ └─ Panel admin
+     ├─ solicitarAcceso()          <span class="com">&lt;dialog&gt; + sessionStorage</span>
+     ├─ entrarModoAdmin() / salirModoAdmin()
+     ├─ activarPestana()           <span class="com">Productos · Negocio · Respaldos · Métricas</span>
+     ├─ renderizarAdmin() / moverProducto()   <span class="com">▲▼ y arrastrar</span>
+     ├─ optimizarImagenes()        <span class="com">miniaturas WebP faltantes</span>
+     ├─ abrirFormulario()          <span class="com">crear y editar con el mismo formulario</span>
+     ├─ textoASpecs() / specsATexto()   <span class="com">"Clave: valor, ..." ↔ objeto</span>
+     ├─ redimensionarImagen()      <span class="com">canvas → JPEG + miniatura WebP</span>
+     ├─ eliminarProducto()         <span class="com">confirmar() → Promesa</span>
+     └─ exportarJSON() / importarJSON() / restaurarDatosIniciales()</code></pre>
+
+    <h3>Patrones aplicados</h3>
+    <ul class="claves">
+      <li><strong>Una sola puerta de escritura:</strong> todo cambio pasa por <code>persistir()</code>, que termina en <code>refrescarVistas()</code>. La tienda y el panel nunca quedan desincronizados.</li>
+      <li><strong>Re-renderizado completo desde el estado:</strong> no se modifica el DOM pieza por pieza. Con decenas de productos es simple y rápido.</li>
+      <li><strong>Delegación de eventos:</strong> un listener en <code>#grid-productos</code> y otro en <code>#admin-lista</code>, en lugar de uno por botón.</li>
+      <li><strong><code>&lt;dialog&gt;</code> nativo</strong> para acceso, formulario y confirmaciones: el navegador ya gestiona el foco, la tecla Escape y el fondo oscuro.</li>
+      <li><strong>Especificaciones como texto:</strong> un fragmento sin <code>:</code> se une al valor anterior, así un valor como <em>"USB-C, carga rápida"</em> se conserva al editar.</li>
+    </ul>
+  </section>
+
+  <!-- ======================= 6. SEGURIDAD ======================= -->
+  <section id="seguridad">
+    <h2><span class="num">6</span>Seguridad y límites</h2>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Aspecto</th><th>Cómo está resuelto</th></tr></thead>
+        <tbody>
+          <tr><td><strong>XSS</strong> (código inyectado en nombres o specs)</td><td>Todo texto pasa por <code>escaparHTML()</code> o <code>textContent</code>. El JSON del bloque generado escapa <code>&lt;</code> (<code>json_para_script()</code>), así que <code>&lt;/script&gt;</code> no puede cerrar la etiqueta. En la tienda publicada, la CSP solo deja ejecutar los scripts propios (por hash).</td></tr>
+          <tr><td><strong>DNS rebinding</strong> (una web que hace apuntar su dominio a 127.0.0.1)</td><td>Toda petición con <code>Host</code> distinto de <code>127.0.0.1:puerto</code> o <code>localhost:puerto</code> recibe 421.</td></tr>
+          <tr><td><strong>Archivos internos</strong></td><td>Solo se sirven <code>/</code>, <code>/publicado/</code> y la API. <code>servidor.py</code>, <code>respaldos/</code> y <code>datos/</code> responden 404.</td></tr>
+          <tr><td><strong>Panel en internet</strong></td><td><code>publicado/index.html</code> se genera sin las zonas <code>@admin</code>: ni el panel ni la contraseña se publican.</td></tr>
+          <tr><td><strong>CSRF</strong> (otra web escribiendo en el catálogo)</td><td>El servidor rechaza un <code>PUT</code> o <code>POST</code> sin <code>Origin</code> o con un <code>Origin</code> distinto de la propia página local (responde 403). Además, <code>Content-Type: application/json</code> obliga al navegador a hacer una verificación previa (preflight).</td></tr>
+          <tr><td><strong>Acceso desde la red</strong></td><td>El servidor escucha solo en <code>127.0.0.1</code>; otros equipos no pueden conectarse.</td></tr>
+          <tr><td><strong>Archivos no válidos</strong></td><td>Solo JPEG, PNG o WebP (se comprueba la firma real del archivo) de hasta 5 MB por imagen y 50 MB por petición. Las URL de imagen deben ser <code>img/…</code> o <code>https://</code>. Los nombres de archivo los genera el servidor.</td></tr>
+          <tr><td><strong>Borrado accidental</strong></td><td>Antes de cada guardado se crea un respaldo en <code>respaldos/</code> (últimos 50) que se puede restaurar desde el panel. Las imágenes que dejan de usarse se mueven a <code>respaldos/img/</code>, no se borran. Los <code>producto-N.jpg</code> nunca se tocan.</td></tr>
+          <tr><td><strong>Puerto duplicado</strong></td><td>En Windows se desactiva <code>SO_REUSEADDR</code>: si la tienda ya está en ejecución, la segunda instancia avisa y se cierra.</td></tr>
+          <tr><td><strong>Dos pestañas editando a la vez</strong></td><td>Gana el último guardado, porque cada <code>PUT</code> envía la lista completa.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso">
+      <strong>⚠️ Contraseña del panel:</strong> está escrita en <code>CONFIG.claveAdmin</code>, solo en la copia local (la tienda publicada no la incluye). Solo evita ediciones accidentales, no es seguridad real. La API tampoco pide contraseña: su protección es escuchar solo en tu equipo.
+    </div>
+  </section>
+
+  <!-- ======================= 7. CICLO ======================= -->
+  <section id="ciclo">
+    <h2><span class="num">7</span>Ciclo de trabajo</h2>
+    <div class="pasos">
+      <div class="paso"><strong>Iniciar</strong>Doble clic en <code>iniciar-tienda.bat</code>. Ejecuta <code>servidor.py --abrir</code>.</div>
+      <div class="paso"><strong>Abrir</strong>El navegador muestra <code>/publicado/</code> en modo proyecto.</div>
+      <div class="paso"><strong>Editar</strong>«Administrar Catálogo» → crear, editar o eliminar → Guardar.</div>
+      <div class="paso"><strong>Persistir</strong>Se actualizan los dos HTML y <code>publicado/img/</code>.</div>
+      <div class="paso"><strong>Publicar</strong>Subir <code>publicado/</code> a cualquier hosting estático (guía en <code>docs/PUBLICAR.md</code>). Allí los clientes solo ven el catálogo.</div>
+    </div>
+  </section>
+
+  <!-- ======================= 8. MEJORAS ======================= -->
+  <section id="mejoras">
+    <h2><span class="num">8</span>Funciones de venta y publicación</h2>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Función</th><th>Cómo funciona</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Enlace por producto</strong></td><td><code>#producto-12-mouse</code> abre el detalle. Con URL pública, se comparte <code>p/12.html</code>: una página estática generada por el servidor.</td></tr>
+          <tr><td><strong>Vista previa al compartir</strong></td><td>Etiquetas Open Graph en <code>index.html</code> y en cada <code>p/&lt;id&gt;.html</code>. WhatsApp y Facebook no ejecutan JS, por eso las páginas son estáticas.</td></tr>
+          <tr><td><strong>Lista de consulta</strong></td><td>El botón «+» de cada tarjeta agrega el producto. El botón flotante arma un solo mensaje de WhatsApp con cantidades y total.</td></tr>
+          <tr><td><strong>Agotado · Nuevo · Oferta</strong></td><td>Campos <code>estado</code>, <code>nuevo</code> y <code>precioAnterior</code>. Los agotados van al final y su botón pregunta por la reposición.</td></tr>
+          <tr><td><strong>Imágenes livianas</strong></td><td>Miniatura WebP de 600 px (<code>…-min.webp</code>) para las tarjetas; el JPEG de 1200 px queda para el zoom y las vistas previas.</td></tr>
+          <tr><td><strong>Respaldos</strong></td><td><code>respaldos/catalogo-*.json</code> antes de cada cambio. Se restauran desde la pestaña Respaldos.</td></tr>
+          <tr><td><strong>Orden</strong></td><td>En la tienda: Destacados, precio, nombre y ofertas. En el panel: ▲▼ o arrastrar, que define el orden «Destacados».</td></tr>
+          <tr><td><strong>Accesibilidad del modal</strong></td><td>El fondo queda <code>inert</code>: Tab no sale del diálogo. Con «Atrás» en el celular se cierra.</td></tr>
+          <tr><td><strong>SEO</strong></td><td>JSON-LD <code>Store</code> y <code>Product</code>, <code>canonical</code>, <code>robots.txt</code> y <code>sitemap.xml</code> (con URL pública).</td></tr>
+          <tr><td><strong>Datos del negocio</strong></td><td>Razón social, RUC, dirección, correo y teléfono en el pie, la política de privacidad y los reclamos.</td></tr>
+          <tr><td><strong>Libro de Reclamaciones</strong></td><td>Formulario con código, constancia imprimible y correo al negocio con copia al consumidor. No archiva en servidor.</td></tr>
+          <tr><td><strong>Métricas</strong></td><td>Vistas, clics en WhatsApp, listas enviadas y veces compartido, en <code>datos/metricas.json</code> (solo modo proyecto). En la tienda publicada se usa GA4 si se configura su ID.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="contenedor">Mi Tienda · Documentación técnica del proyecto</div>
+</footer>
+
+</body>
+</html>

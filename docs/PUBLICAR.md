@@ -23,7 +23,7 @@ Las carpetas `respaldos/` y `datos/` y los archivos de la raíz (`index.html`, `
    - Nombre, WhatsApp y descripción de la tienda.
    - Razón social, RUC, dirección y **correo de atención**. Aparecen en el pie de página y en la política de privacidad, y a ese correo llegan los reclamos.
    - La **URL pública**. Si aún no la conoces, déjala vacía y vuelve a este paso cuando tengas la dirección (ver el paso 3).
-3. En **Productos**, pulsa **Optimizar imágenes**. Genera miniaturas WebP livianas para que las tarjetas carguen rápido en el celular.
+3. En **Productos**, pulsa **Optimizar imágenes**. Genera miniaturas WebP livianas para que las tarjetas carguen rápido en el teléfono móvil.
 
 ## 2. Elegir dónde publicar
 
@@ -32,7 +32,7 @@ Las carpetas `respaldos/` y `datos/` y los archivos de la raíz (`index.html`, `
 | **Netlify Drop** | Gratis | Muy fácil (arrastrar y soltar) | `https://nombre.netlify.app` o tu dominio |
 | **Cloudflare Pages** | Gratis | Fácil | `https://nombre.pages.dev` o tu dominio |
 | **GitHub Pages** | Gratis | Media (requiere Git) | `https://usuario.github.io/repo/` o tu dominio |
-| Hosting con cPanel (Hostinger, etc.) | Pago | Fácil | Tu dominio `.pe` / `.com` |
+| Hosting con cPanel (Hostinger, etc.) | De pago | Fácil | Tu dominio `.pe` / `.com` |
 
 ### Netlify Drop (recomendado para empezar)
 
@@ -83,11 +83,11 @@ Desde entonces, el botón **Compartir** y los mensajes de WhatsApp envían enlac
 
 - **Cabeceras:** `_headers` aplica en Netlify y Cloudflare Pages:
   - Una política CSP que solo permite ejecutar el código propio de la tienda.
-  - Bloqueo de marcos (clickjacking).
+  - Bloqueo de la inserción de la tienda en marcos de otros sitios (protección contra *clickjacking*).
   - HTTPS obligatorio (HSTS).
   - Bloqueo de cámara y micrófono.
   - `nosniff`.
   Para comprobarlo una vez publicada, entra en <https://securityheaders.com> con tu dirección.
-- **Bots y ataques de denegación de servicio (DDoS):** si usas Cloudflare (gratis), activa *Security → Bots → Bot Fight Mode*. Agrega una regla de *Rate limiting* para limitar las peticiones por IP y, si solo vendes en Perú, considera un desafío para otros países.
+- **Bots y ataques de denegación de servicio (DDoS):** si usas Cloudflare (gratis), activa *Security → Bots → Bot Fight Mode*. Agrega una regla de *Rate limiting* (limitación de frecuencia) para limitar las peticiones por IP y, si solo vendes en Perú, considera un desafío para otros países.
 - **Cuentas:** activa la verificación en dos pasos en el hosting, en el dominio y en el correo de reclamos.
-- **Respaldos:** copia de vez en cuando la carpeta `respaldos/` a la nube o a un USB.
+- **Respaldos:** copia de vez en cuando la carpeta `respaldos/` a la nube o a una memoria USB.

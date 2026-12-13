@@ -109,7 +109,7 @@ Endpoints:
   1. Valida con `normalizar_producto()` y `normalizar_sitio()`, que siguen las mismas reglas que `normalizarProducto()` y `validarSitio()` en JS.
   2. Crea un respaldo del estado anterior.
   3. Quita el prefijo `publicado/` de las rutas.
-  4. Convierte cada imagen que llega como Data URL Base64 en `publicado/img/producto-<id>-<sha1[:8]>.jpg`. El hash evita imágenes viejas en caché.
+  4. Convierte cada imagen que llega como Data URL Base64 en `publicado/img/producto-<id>-<sha1[:8]>.jpg`. Ese resumen (hash) evita que el navegador muestre imágenes viejas guardadas en caché.
   5. Si el producto trae `imagenesMin` (lista alineada con `imagenes`, de Data URL WebP), guarda junto a cada imagen su miniatura `…-min.webp`.
   6. Reescribe los bloques de `index.html` y genera `publicado/index.html` y `publicado/_headers` (ver arriba).
   7. Genera los archivos de publicación.
@@ -148,9 +148,13 @@ Todo está en un único archivo autocontenido, con `<style>` y `<script>` en lí
 
 ### CSS
 
-- Dividido en secciones numeradas, de "1. variables" a "11. responsive". La sección "13. MEJORAS" contiene: insignias, oferta, orden, lista de consulta, pestañas del panel, respaldos y métricas, footer legal, reclamos e impresión de la constancia.
-- Mobile-first, con puntos de quiebre en 560, 768, 900 y 1100 px.
+- Dividido en secciones numeradas, de "1. variables" a "11. responsive". La sección "13. MEJORAS" contiene: insignias, oferta, orden, lista de consulta, pestañas del panel, respaldos y métricas, footer legal, reclamos e impresión de la constancia. La sección "14" contiene la portada (`.portada`), la cantidad de productos en las pestañas (`.filtro__cuenta`), las tarjetas compactas en móvil y el pie de página en columnas.
+- Diseñado primero para móvil (mobile-first), con puntos de quiebre en 360, 560, 768, 900 y 1100 px. Desde 360 px la cuadrícula tiene 2 columnas; por debajo de 560 px las tarjetas ocultan la descripción.
+- Los íconos son SVG en línea, no emojis. Los botones y pestañas táctiles miden al menos 44 px.
 - Los colores de marca, la fuente y el radio de las esquinas son propiedades personalizadas de CSS definidas en `:root`.
+- Identidad visual: azul petróleo (`--color-primario`, #0f4c5c) para la marca y los botones, y amarillo de etiqueta (`--color-etiqueta`, #ffd23f) reservado para los precios. El verde de WhatsApp solo se usa en los botones de WhatsApp.
+- Los precios se muestran como una etiqueta colgante (`.etiqueta-precio`, con `clip-path` y el agujero dibujado con `radial-gradient`), en la tarjeta y en el modal. Es el único elemento llamativo de la página: no agregar otros adornos que compitan con él.
+- `--fuente-letrero` (Bahnschrift, con alternativas DIN y condensadas del sistema) se usa en títulos, nombres de producto y precios. No se cargan fuentes externas.
 - En móvil, el modal se muestra como una hoja que sube desde abajo; a partir de 768 px, como un cuadro de diálogo centrado.
 
 ### `CONFIG` (al inicio del `<script>`)
@@ -170,7 +174,7 @@ Contiene:
 - Campos: `nombreMarca`, `descripcion`, `whatsapp`, `urlPublica`, `razonSocial`, `ruc`, `direccion`, `correo`, `telefono`, `ga4Id` y `moneda`.
 - Se editan en la pestaña "Datos del negocio" del panel.
 - En modo proyecto se guardan en `SITIO`. En modo local se guardan en `localStorage` (`catalogo_sitio_v1`).
-- `aplicarSitio()` actualiza la marca, el `<title>` y el footer.
+- `aplicarSitio()` actualiza la marca, el `<title>`, la portada (nombre, descripción y enlace a WhatsApp) y el footer.
 - `urlPublica` controla `enlaceProducto()`. Si está configurada, el enlace apunta a `p/<id>.html`; si no, a `#producto-<id>-slug`.
 
 ### `PRODUCTOS_INICIALES` y carga del catálogo
@@ -226,7 +230,7 @@ Está debajo del comentario "Normalmente NO necesitas modificar".
 
 Está en la sección "Galería de ángulos + zoom".
 
-- Distribución estilo tienda grande: desde 900 px, columna de miniaturas a la izquierda y la imagen grande a la derecha (`.modal__galeria` en grid `76px 1fr`, modal de 1120 px). En móvil, las miniaturas forman una fila desplazable debajo de la imagen.
+- Distribución estilo tienda grande: desde 900 px, columna de miniaturas a la izquierda y la imagen grande a la derecha (`.modal__galeria` en cuadrícula `76px 1fr`, modal de 1120 px). En móvil, las miniaturas forman una fila desplazable debajo de la imagen.
 - Las miniaturas se muestran siempre, aunque haya un solo ángulo, y usan `atributosMiniatura()`. Las flechas solo aparecen con 2 o más imágenes.
 - Para cambiar de ángulo: pasar el mouse sobre una miniatura (`pointerover`), hacer clic, usar las flechas o las teclas ← →.
 - Si el producto no tiene `specs`, se ocultan el título «Especificaciones» y la tabla.
